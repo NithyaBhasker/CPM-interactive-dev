@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  Tests for js/hyperbolic.js. From the repository root:
+      python3 -m http.server 8000
+      open http://localhost:8000/tests/test_hyperbolic.html
+  The page prints one line per check and ends with "ALL PASSED" or "FAILED".
+-->
+<html>
+<head><meta charset="utf-8"><title>hyperbolic.js tests</title></head>
+<body>
+<pre id="log"></pre>
+<script type="module">
+import { mobiusAdd, recentre, distance, distanceToOrigin, pointAt, norm } from "../js/hyperbolic.js";
+
+const log = document.getElementById("log");
+let failed = 0;
+function check(name, ok, detail = "") {
+  if (!ok) failed++;
+  log.textContent += `${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  (" + detail + ")" : ""}\n`;
+}
+const maxAbsDiff = (a, b) => a.reduce((m, x, i) => Math.max(m, Math.abs(x - b[i])), 0);
+
+const cases = await (await fetch("reference.json")).json();
+for (const c of cases) {
+  const { dim } = c;
+  const x = Float64Array.from(c.coords);
+  const n = x.length / dim;
+  const p = pointAt(x, c.centre_index, dim);
+  const y = mobiusAdd(p.map((v) => -v), x, dim);
+
+  // 1. Same result as poincare_translation in the CPM Python code.
+  const err = maxAbsDiff(y, c.expected);
+  check(`${dim}D: matches Python poincare_translation`, err < 1e-9, `max error ${err.toExponential(2)}`);
+
+  // 2. The chosen point lands on the origin.
+  const r0 = norm(y, c.centre_index, dim);
+  check(`${dim}D: centre point moves to origin`, r0 < 1e-12, `|p'| = ${r0.toExponential(2)}`);
+
+  // 3. Re-centering is an isometry: all pairwise hyperbolic distances unchanged.
+  let worst = 0;
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++)
+      worst = Math.max(worst, Math.abs(distance(x, i, j, dim) - distance(y, i, j, dim)) /
+                              distance(x, i, j, dim));
+  check(`${dim}D: pairwise distances preserved`, worst < 1e-8, `max relative error ${worst.toExponential(2)}`);
+
+  // 4. Animation endpoints: t = 0 leaves points unchanged, t = 1 equals full re-centering.
+  check(`${dim}D: recentre(t=0) is identity`, maxAbsDiff(recentre(x, p, 0, dim), x) < 1e-12);
+  check(`${dim}D: recentre(t=1) equals Möbius translation`, maxAbsDiff(recentre(x, p, 1, dim), y) < 1e-12);
+
+  // 5. Halfway along the geodesic, p is half its original hyperbolic distance from the origin.
+  const half = recentre(x, p, 0.5, dim);
+  const dBefore = distanceToOrigin(x, c.centre_index, dim);
+  const dHalf = distanceToOrigin(half, c.centre_index, dim);
+  check(`${dim}D: t = 0.5 halves distance to origin`, Math.abs(dHalf - dBefore / 2) < 1e-9);
+
+  // 6. Every point stays inside the unit ball.
+  let maxNorm = 0;
+  for (let i = 0; i < n; i++) maxNorm = Math.max(maxNorm, norm(y, i, dim));
+  check(`${dim}D: all points inside the ball`, maxNorm < 1, `max |x| = ${maxNorm.toFixed(6)}`);
+}
+log.textContent += failed ? `FAILED (${failed})\n` : "ALL PASSED\n";
+</script>
+</body>
+</html>

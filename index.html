@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Contrastive Poincaré Maps: interactive viewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; display: flex; height: 100vh; font: 13px/1.45 Arial, Helvetica, sans-serif; color: #222; }
+    #panel { width: 290px; flex: none; padding: 16px; overflow-y: auto; border-right: 1px solid #ddd; background: #fafafa; }
+    #canvas-box { flex: 1; position: relative; min-width: 0; }
+    h1 { font-size: 15px; margin: 0 0 4px; }
+    h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #666; margin: 16px 0 6px; }
+    select, button, input[type=range] { width: 100%; font: inherit; }
+    select, button { padding: 5px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+    button:hover { background: #f0f0f0; }
+    #dims { display: flex; gap: 6px; }
+    #dims button.active { background: #0072B2; color: #fff; border-color: #0072B2; }
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    .muted { color: #777; font-size: 12px; }
+    .legend-row { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+    .colourbar { height: 12px; border-radius: 2px; }
+    .colourbar-labels { display: flex; justify-content: space-between; font-size: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 6px; }
+    .stack button { text-align: left; }
+    .ring { display: inline-block; width: 11px; height: 11px; border: 2.5px solid #000; border-radius: 50%; vertical-align: -2px; }
+    .ring.small { width: 8px; height: 8px; border: 1.5px solid #666; }
+    button:disabled { color: #aaa; cursor: default; background: #fafafa; }
+    #centre-info { font-weight: bold; margin-top: 8px; }
+    #tooltip { position: fixed; display: none; pointer-events: none; background: rgba(255,255,255,.95);
+               border: 1px solid #ccc; border-radius: 4px; padding: 5px 7px; font-size: 12px; z-index: 10; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <div id="panel">
+    <h1>Contrastive Poincaré Maps</h1>
+    <div class="muted">The embedding opens as trained. Black rings mark suggested root cells:
+      click one, or any other cell, to move it to the centre of the Poincaré ball.
+      The move is a hyperbolic isometry, so distances between cells do not change;
+      cells near the centre are shown at the highest resolution.
+      Drag to rotate (3D), scroll to zoom.</div>
+
+    <h2>Dataset</h2>
+    <select id="dataset"></select>
+    <div id="description" class="muted" style="margin-top:6px"></div>
+
+    <h2>Dimension</h2>
+    <div id="dims"></div>
+
+    <h2>Centre</h2>
+    <div id="root-buttons" class="stack"></div>
+    <div class="row"><button id="original-view">Original view</button></div>
+    <div id="centre-info"></div>
+    <div id="root-notes" class="muted" style="margin-top:4px"></div>
+    <div class="muted" style="margin-top:4px"><span class="ring"></span> suggested root &nbsp; <span class="ring small"></span> current centre</div>
+
+    <h2>Colour by</h2>
+    <select id="field"></select>
+    <div id="legend" style="margin-top:8px"></div>
+
+    <h2>Display</h2>
+    <label class="muted">Point size</label>
+    <input id="point-size" type="range" min="1" max="12" step="0.5" value="5">
+    <label class="muted">Boundary spread: <span id="spread-value">off (standard Poincaré ball)</span></label>
+    <input id="spread" type="range" min="1" max="4" step="0.25" value="1"
+      title="Draws the ball as if its curvature were weaker (radius tanh(d/2k)), spreading out cells crowded near the boundary. Display only.">
+    <div class="row"><button id="reset-camera">Reset camera</button></div>
+  </div>
+  <div id="canvas-box"></div>
+  <div id="tooltip"></div>
+  <script type="module" src="js/viewer.js"></script>
+</body>
+</html>

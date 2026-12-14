@@ -1,0 +1,22 @@
+[
+  {
+    "id": "synthetic_depth5",
+    "title": "Synthetic binary tree, depth 5",
+    "file": "synthetic_depth5.json"
+  },
+  {
+    "id": "synthetic_depth3",
+    "title": "Synthetic binary tree, depth 3",
+    "file": "synthetic_depth3.json"
+  },
+  {
+    "id": "paul15",
+    "title": "Mouse haematopoiesis (Paul et al. 2015)",
+    "file": "paul15.json"
+  },
+  {
+    "id": "gastrulation",
+    "title": "Mouse gastrulation atlas (Pijuan-Sala et al. 2019)",
+    "file": "gastrulation.json"
+  }
+]
